@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#080c14">
+  <title>Belagavi City: Honda Activa 6G Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="gta_style.css">
+</head>
+<body class="title-open">
+  <!-- High-Performance 2D Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- BUSTED / WASTED Overlays -->
+  <div class="gta-banner banner-busted" id="banner-busted">BUSTED!</div>
+  <div class="gta-banner banner-wasted" id="banner-wasted">WASTED!</div>
+
+  <!-- HUD Overlay Layer -->
+  <div id="hud-layer">
+    <!-- Top Bar -->
+    <div class="top-hud">
+      <!-- Left: Wanted Level & Mission -->
+      <div class="hud-left">
+        <div class="wanted-stars">
+          <span class="star" id="star-1">★</span>
+          <span class="star" id="star-2">★</span>
+          <span class="star" id="star-3">★</span>
+          <span class="star" id="star-4">★</span>
+          <span class="star" id="star-5">★</span>
+        </div>
+
+        <div class="mission-card">
+          <div class="mission-title">Mission Target</div>
+          <div class="mission-desc">Deliver Cargo: Channamma Circle &rarr; CBT</div>
+          <div class="mission-dist" id="mission-dist">Distance: 1.7 km</div>
+        </div>
+      </div>
+
+      <!-- Center: Street & Radio -->
+      <div class="hud-center">
+        <div class="street-badge" id="street-badge">BELAGAVI CITY</div>
+        <div class="radio-badge" id="radio-badge">Radio: Belagavi Synth</div>
+      </div>
+
+      <!-- Right: Cash, Health & GPS Radar -->
+      <div class="hud-right">
+        <div class="cash-display" id="cash-val">$1,250</div>
+        
+        <div class="health-container">
+          <span class="health-label">HP</span>
+          <div class="health-bar-outer">
+            <div class="health-bar-inner" id="health-inner"></div>
+          </div>
+        </div>
+
+        <div class="radar-box">
+          <canvas id="radar-canvas" width="130" height="130"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="gta-toast"></div>
+
+    <!-- Bottom Center Dashboard -->
+    <div class="bottom-dash" id="bottom-dash">
+      <div class="speed-meter">
+        <span class="speed-num" id="speed-num">0</span>
+        <span class="speed-unit">KM/H</span>
+      </div>
+      <div class="dash-mode" id="dash-mode">HONDA ACTIVA 6G</div>
+    </div>
+
+    <!-- Mobile Touch Controls: Left Joystick -->
+    <div class="touch-left" id="touch-left">
+      <div id="joystick-base">
+        <div id="joystick-knob"></div>
+      </div>
+    </div>
+
+    <!-- Mobile Touch Controls: Right Action Pedals -->
+    <div class="touch-right" id="touch-right">
+      <div class="touch-btns">
+        <button id="btn-hijack" class="gta-btn btn-hijack" title="Dismount / Mount">
+          <span>🛵</span>
+          <span>RIDE</span>
+        </button>
+
+        <button id="btn-drift" class="gta-btn btn-drift" title="Sharp Turn / Lean">
+          <span>⚡</span>
+          <span>LEAN</span>
+        </button>
+
+        <button id="btn-brake" class="gta-btn btn-brake" title="Brake / Reverse">
+          <span>BRAKE</span>
+          <span>REV</span>
+        </button>
+
+        <button id="btn-gas" class="gta-btn btn-gas" title="Throttle / Accelerate">
+          <span>GAS</span>
+          <span>DRIVE</span>
+        </button>
+
+        <button id="btn-horn" class="gta-btn btn-horn" title="Honk Horn">
+          <span>🎺 HORN</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title / Start Screen — full-bleed over live map -->
+  <div class="modal-screen" id="start-modal">
+    <div class="splash-vignette" aria-hidden="true"></div>
+    <div class="splash-grain" aria-hidden="true"></div>
+
+    <div class="splash-layout">
+      <header class="splash-bar">
+        <div class="splash-mark">MR.BLUE</div>
+        <div class="splash-where">KARNATAKA · INDIA</div>
+      </header>
+
+      <div class="splash-copy">
+        <p class="splash-series">Grand Theft Scooter</p>
+        <h1>BELAGAVI</h1>
+        <p class="splash-sub">Honda Activa 6G</p>
+        <p class="splash-mission">Cargo run: Channamma Circle → CBT Bus Stand</p>
+      </div>
+
+      <footer class="splash-foot">
+        <div class="splash-keys" id="key-legend">
+          <span><i>W</i> Gas</span>
+          <span><i>S</i> Brake</span>
+          <span><i>A D</i> Steer</span>
+          <span><i>F</i> Ride</span>
+          <span><i>H</i> Horn</span>
+        </div>
+        <button id="btn-start-game" class="start-btn" type="button">PRESS TO RIDE</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="gta_data.js"></script>
+  <script src="gta_engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,611 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #080c14;
+  font-family: Oswald, Impact, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #fff;
+  touch-action: none;
+}
+
+body.title-open #hud-layer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#game-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+/* UI Layer */
+#hud-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* GTA Classic Top HUD Bar */
+.top-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12px 18px;
+  pointer-events: auto;
+}
+
+/* Top Left: Wanted Stars & Mission */
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wanted-stars {
+  display: flex;
+  gap: 4px;
+  font-size: 26px;
+  color: rgba(255, 255, 255, 0.2);
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+}
+
+.wanted-stars .star.active {
+  color: #ffcc00;
+  text-shadow: 0 0 12px #ffcc00, 0 0 24px #ff9900;
+  animation: starPulse 0.8s infinite alternate;
+}
+
+@keyframes starPulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.18); }
+}
+
+.mission-card {
+  background: rgba(10, 16, 26, 0.88);
+  border-left: 4px solid #ffcc00;
+  border-radius: 4px 10px 10px 4px;
+  padding: 8px 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+  max-width: 320px;
+}
+
+.mission-card .mission-title {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #ffcc00;
+  text-transform: uppercase;
+}
+
+.mission-card .mission-desc {
+  font-size: 13px;
+  font-family: -apple-system, sans-serif;
+  font-weight: 700;
+  color: #f1f5f9;
+  margin-top: 2px;
+}
+
+.mission-card .mission-dist {
+  font-size: 13px;
+  font-weight: 800;
+  color: #38bdf8;
+  margin-top: 4px;
+}
+
+/* Top Center: Radio & Street Name */
+.hud-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.street-badge {
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: #38bdf8;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+}
+
+.radio-badge {
+  background: rgba(220, 38, 38, 0.85);
+  border-radius: 12px;
+  padding: 2px 10px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+}
+
+/* Top Right: Cash, Health & Mini-Map */
+.hud-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.cash-display {
+  font-size: 32px;
+  font-weight: 900;
+  color: #22c55e;
+  text-shadow: 0 0 10px rgba(34, 197, 94, 0.6), 2px 2px 0 #000;
+  letter-spacing: 1px;
+}
+
+.health-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.health-label {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 800;
+}
+
+.health-bar-outer {
+  width: 100px;
+  height: 12px;
+  background: #334155;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.health-bar-inner {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ef4444, #22c55e);
+  transition: width 0.2s ease;
+}
+
+/* Mini-Map Radar */
+.radar-box {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 3px solid #ffcc00;
+  box-shadow: 0 0 16px rgba(0, 0, 0, 0.8), 0 0 10px rgba(255, 204, 0, 0.4);
+  background: rgba(10, 16, 26, 0.95);
+  overflow: hidden;
+  position: relative;
+  pointer-events: auto;
+}
+
+#radar-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Bottom Center Dashboard */
+.bottom-dash {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(10, 16, 26, 0.9);
+  border: 1px solid rgba(255, 204, 0, 0.4);
+  border-radius: 30px;
+  padding: 8px 24px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.8);
+  pointer-events: auto;
+}
+
+.speed-meter {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.speed-num {
+  font-size: 32px;
+  font-weight: 900;
+  color: #ffcc00;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 12px rgba(255, 204, 0, 0.6);
+}
+
+.speed-unit {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.dash-mode {
+  background: #1e293b;
+  color: #38bdf8;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* Mobile Touch Controls */
+.touch-left {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  height: 55%;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#joystick-base {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 204, 0, 0.08) 0%, rgba(255, 204, 0, 0.25) 100%);
+  border: 2px solid rgba(255, 204, 0, 0.6);
+  box-shadow: 0 0 20px rgba(255, 204, 0, 0.3);
+  transform: translate(-50%, -50%);
+  display: none;
+  pointer-events: none;
+}
+
+#joystick-knob {
+  position: absolute;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffcc00, #ff9900);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7), 0 0 14px rgba(255, 204, 0, 0.8);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.touch-right {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  pointer-events: auto;
+}
+
+.touch-btns {
+  display: grid;
+  grid-template-columns: repeat(2, 68px);
+  gap: 12px;
+}
+
+.gta-btn {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Impact", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.08s;
+}
+
+.gta-btn:active {
+  transform: scale(0.92);
+}
+
+.btn-gas {
+  background: linear-gradient(135deg, #15803d, #22c55e);
+  color: #fff;
+  border-color: #4ade80;
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.5);
+}
+
+.btn-brake {
+  background: linear-gradient(135deg, #b91c1c, #ef4444);
+  color: #fff;
+  border-color: #f87171;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.5);
+}
+
+.btn-drift {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  color: #000;
+  border-color: #fbbf24;
+}
+
+.btn-hijack {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #fff;
+  border-color: #7dd3fc;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.6);
+  animation: hijackPulse 1.2s infinite alternate;
+}
+
+@keyframes hijackPulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.06); }
+}
+
+.btn-horn {
+  width: 48px;
+  height: 48px;
+  grid-column: span 2;
+  justify-self: center;
+  background: #334155;
+  color: #f1f5f9;
+  border-radius: 24px;
+}
+
+/* Modals & BUSTED / WASTED Overlays */
+.gta-banner {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 72px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  display: none;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.banner-wasted {
+  color: #ef4444;
+  text-shadow: 0 0 30px rgba(239, 68, 68, 0.9), 4px 4px 0 #000;
+  animation: bannerSlam 0.5s ease-out;
+}
+
+.banner-busted {
+  color: #38bdf8;
+  text-shadow: 0 0 30px rgba(56, 189, 248, 0.9), 4px 4px 0 #000;
+  animation: bannerSlam 0.5s ease-out;
+}
+
+@keyframes bannerSlam {
+  0% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+.modal-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  pointer-events: auto;
+  display: flex;
+  background: transparent;
+}
+
+.splash-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.35) 52%, rgba(0, 0, 0, 0.15) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 28%, transparent 58%, rgba(0, 0, 0, 0.88) 100%);
+  pointer-events: none;
+}
+
+.splash-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.12) 0px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.splash-layout {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 40px 36px;
+  box-sizing: border-box;
+}
+
+.splash-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.splash-mark {
+  font-family: Anton, Impact, sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.35em;
+  color: #ffcc00;
+}
+
+.splash-where {
+  font-family: Oswald, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.splash-copy {
+  max-width: 720px;
+}
+
+.splash-series {
+  font-family: Oswald, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: #ef4444;
+  margin-bottom: 6px;
+}
+
+.splash-copy h1 {
+  font-family: Anton, Impact, sans-serif;
+  font-size: clamp(72px, 16vw, 168px);
+  line-height: 0.82;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-shadow: 6px 8px 0 #000, 0 0 40px rgba(0, 0, 0, 0.8);
+  margin: 0;
+}
+
+.splash-sub {
+  font-family: Anton, Impact, sans-serif;
+  font-size: clamp(22px, 4vw, 40px);
+  letter-spacing: 0.12em;
+  color: #ffcc00;
+  margin: 8px 0 0;
+  text-shadow: 3px 3px 0 #000;
+}
+
+.splash-mission {
+  font-family: Oswald, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(226, 232, 240, 0.85);
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 3px solid #ffcc00;
+}
+
+.splash-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.splash-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  font-family: Oswald, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.splash-keys i {
+  font-style: normal;
+  display: inline-block;
+  min-width: 28px;
+  padding: 2px 8px;
+  margin-right: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffcc00;
+  font-weight: 700;
+  text-align: center;
+}
+
+.start-btn {
+  background: #ffcc00;
+  color: #111;
+  font-family: Anton, Impact, sans-serif;
+  font-size: 28px;
+  letter-spacing: 0.14em;
+  padding: 16px 48px;
+  border: none;
+  border-bottom: 5px solid #b45309;
+  cursor: pointer;
+  animation: pressPulse 1.6s ease-in-out infinite;
+}
+
+.start-btn:hover {
+  background: #ffe566;
+}
+
+.start-btn:active {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
+}
+
+@keyframes pressPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 204, 0, 0.35); }
+  50% { box-shadow: 0 0 28px 6px rgba(255, 204, 0, 0.25); }
+}
+
+@media (max-width: 650px) {
+  .splash-layout { padding: 18px 16px 22px; }
+  .splash-copy h1 { font-size: 64px; }
+  .start-btn { width: 100%; font-size: 22px; padding: 14px 20px; }
+  .splash-keys { font-size: 11px; }
+}
+
+/* Toast Notification */
+#gta-toast {
+  position: absolute;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid #ffcc00;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 14px;
+  color: #ffcc00;
+  letter-spacing: 0.5px;
+  display: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+  z-index: 50;
+  pointer-events: none;
+}
+
+/* Mobile responsive */
+@media (max-width: 650px) {
+  .wanted-stars { font-size: 20px; }
+  .cash-display { font-size: 24px; }
+  .radar-box { width: 95px; height: 95px; }
+  .mission-card { max-width: 200px; padding: 6px 8px; }
+  .mission-card .mission-desc { font-size: 11px; }
+  .gta-btn { width: 58px; height: 58px; font-size: 11px; }
+  .bottom-dash { bottom: 12px; padding: 4px 16px; }
+  .speed-num { font-size: 24px; }
+}
